@@ -3,14 +3,9 @@ package com.example.bif0.ui.components
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,9 +27,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
+import androidx.compose.material.icons.automirrored.rounded.TrendingFlat
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.TrendingFlat
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -64,7 +59,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,12 +85,6 @@ fun ExpressiveRateChart(
     val haptic = LocalHapticFeedback.current
     val nonEmptyBuckets = remember(periodBuckets) { periodBuckets.filter { it.averageRate != null } }
 
-    val subtitle = when (selectedTimeframe) {
-        Timeframe.DAY_1 -> "4-hour blocks · growth to current"
-        Timeframe.WEEK_1 -> "7 days in week · growth to current"
-        Timeframe.MONTH_1 -> "Last 4 weeks · growth to current"
-    }
-
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = ExpressiveShapes.ChartCardShape,
@@ -107,26 +95,16 @@ fun ExpressiveRateChart(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Header + Morphing 1D / 1W / 1M Timeframe Selector
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Period Growth",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colorScheme.onSurface
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Text(
+                    text = "Comparison",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colorScheme.onSurface
+                )
 
                 TimeframeSegmentedPill(
                     selectedTimeframe = selectedTimeframe,
@@ -173,13 +151,13 @@ private fun GrowthToCurrentSummaryBanner(buckets: List<PeriodBucket>) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Current (${currentBucket.shortLabel}): ${RateFormatters.formatBif(currAvg)} BIF",
+                    text = "${currentBucket.shortLabel}: ${RateFormatters.formatBif(currAvg)} BIF",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = colorScheme.onSurface
                 )
                 Text(
-                    text = "Auto-syncs every 45s",
+                    text = "1 period saved",
                     style = MaterialTheme.typography.labelSmall,
                     color = colorScheme.onSurfaceVariant
                 )
@@ -206,7 +184,7 @@ private fun GrowthToCurrentSummaryBanner(buckets: List<PeriodBucket>) {
     val arrowIcon = when {
         isUp -> Icons.Rounded.ArrowUpward
         isDown -> Icons.Rounded.ArrowDownward
-        else -> Icons.Rounded.TrendingFlat
+        else -> Icons.AutoMirrored.Rounded.TrendingFlat
     }
 
     Surface(
@@ -223,7 +201,7 @@ private fun GrowthToCurrentSummaryBanner(buckets: List<PeriodBucket>) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${firstBucket.shortLabel} (${RateFormatters.formatBif(firstAvg)}) → Now (${currentBucket.shortLabel})",
+                    text = "${firstBucket.shortLabel} (${RateFormatters.formatBif(firstAvg)}) → ${currentBucket.shortLabel}",
                     style = MaterialTheme.typography.labelSmall,
                     color = colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -347,19 +325,7 @@ private fun InteractivePeriodGrowthChart(
     val midRate = (minRate + maxRate) * 0.5
     val rateSpan = (maxRate - minRate).coerceAtLeast(1.0)
 
-    val pulseTransition = rememberInfiniteTransition(label = "CurrentDotPulse")
-    val pulseRadiusMultiplier by pulseTransition.animateFloat(
-        initialValue = 1.0f,
-        targetValue = 1.55f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "CurrentPulseScale"
-    )
-
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Sticky Focused Period Inspector (never overlaps bars, never disappears on lift)
         FocusedBucketInspectorCard(
             bucket = buckets[safeFocusedIdx],
             isCurrent = safeFocusedIdx == currentBucketIdx,
@@ -370,11 +336,10 @@ private fun InteractivePeriodGrowthChart(
             }
         )
 
-        // Chart Area with Left Y-Axis Price Ticks + Bar/Curve Canvas
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(214.dp),
+                .height(210.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
@@ -477,7 +442,6 @@ private fun InteractivePeriodGrowthChart(
                             )
                         }
                 ) {
-                    // Horizontal dashed reference lines aligned with Y-axis ticks
                     val gridStroke = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
                     val gridColor = colorScheme.outlineVariant.copy(alpha = 0.45f)
                     listOf(0f, 0.5f, 1f).forEach { fraction ->
@@ -491,7 +455,6 @@ private fun InteractivePeriodGrowthChart(
                         )
                     }
 
-                    // Rounded expressive comparison bars
                     val cornerRadius = CornerRadius(12.dp.toPx(), 12.dp.toPx())
                     buckets.forEachIndexed { idx, bucket ->
                         val centerX = bucketCentersX[idx]
@@ -553,7 +516,6 @@ private fun InteractivePeriodGrowthChart(
                                 )
                             }
 
-                            // Per-bar growth % label directly above bar so growth is immediately legible
                             val topLabel = when {
                                 changePct == null -> "Base"
                                 abs(changePct) < 0.005 -> "0.0%"
@@ -577,7 +539,6 @@ private fun InteractivePeriodGrowthChart(
                         }
                     }
 
-                    // Smooth directional cubic Bézier trend line from older periods to current
                     if (curvePoints.size >= 2) {
                         val linePath = Path().apply {
                             moveTo(curvePoints.first().second.x, curvePoints.first().second.y)
@@ -599,7 +560,6 @@ private fun InteractivePeriodGrowthChart(
                         )
                     }
 
-                    // Dots on curve points (pulsing dot on focused/current)
                     curvePoints.forEach { (bucketIdx, pt) ->
                         val isFocused = bucketIdx == safeFocusedIdx
                         val isCurrent = bucketIdx == currentBucketIdx
@@ -611,13 +571,6 @@ private fun InteractivePeriodGrowthChart(
                         }
                         if (isFocused || isCurrent) {
                             val baseRadius = if (isFocused) 5.5.dp.toPx() else 4.dp.toPx()
-                            if (isCurrent) {
-                                drawCircle(
-                                    color = dotColor.copy(alpha = 0.24f),
-                                    radius = baseRadius * pulseRadiusMultiplier * 1.45f,
-                                    center = pt
-                                )
-                            }
                             drawCircle(
                                 color = colorScheme.surfaceContainerLow,
                                 radius = baseRadius + 2.dp.toPx(),
@@ -645,7 +598,7 @@ private fun InteractivePeriodGrowthChart(
             }
         }
 
-        // Tactile X-Axis Period Chips (tap any period chip to lock focus cleanly)
+        // Tactile X-Axis Period Chips
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -678,14 +631,16 @@ private fun InteractivePeriodGrowthChart(
                                 focusedIndex = idx
                             }
                         }
-                        .padding(vertical = 5.dp)
+                        .padding(horizontal = 2.dp, vertical = 5.dp)
                 ) {
                     Text(
                         text = bucket.shortLabel,
                         style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
                         fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Medium,
                         color = chipFg,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -747,7 +702,7 @@ private fun FocusedBucketInspectorCard(
 
                 if (avg == null) {
                     Text(
-                        text = "No snapshots recorded in this window",
+                        text = "No data",
                         style = MaterialTheme.typography.labelSmall,
                         color = colorScheme.onSurfaceVariant
                     )
@@ -758,7 +713,7 @@ private fun FocusedBucketInspectorCard(
                         ""
                     }
                     Text(
-                        text = "Avg ${RateFormatters.formatBif(avg)} BIF$rangeText",
+                        text = "${RateFormatters.formatBif(avg)} BIF$rangeText",
                         style = MaterialTheme.typography.labelSmall,
                         color = colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -774,7 +729,7 @@ private fun FocusedBucketInspectorCard(
                 if (avg != null) {
                     val delta = bucket.changePercentVsPrev
                     val tagText = when {
-                        delta == null -> "Baseline"
+                        delta == null -> "Base"
                         delta > 0.005 -> "▲ ${RateFormatters.formatPercent(delta, signed = true)}"
                         delta < -0.005 -> "▼ ${RateFormatters.formatPercent(delta, signed = true)}"
                         else -> "0.00%"
@@ -844,12 +799,12 @@ private fun EmptyChartState(onRefresh: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 22.dp, horizontal = 12.dp)
+            .padding(vertical = 20.dp, horizontal = 12.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(56.dp)
+                .size(52.dp)
                 .clip(ExpressiveShapes.CloverBadgeShape)
                 .background(colorScheme.primaryContainer)
         ) {
@@ -857,21 +812,14 @@ private fun EmptyChartState(onRefresh: () -> Unit) {
                 imageVector = Icons.AutoMirrored.Rounded.ShowChart,
                 contentDescription = null,
                 tint = colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
 
         Text(
-            text = "Collecting live P2P rates…",
+            text = "No data yet",
             style = MaterialTheme.typography.titleSmall,
             color = colorScheme.onSurface
-        )
-
-        Text(
-            text = "BIF Pulse refreshes automatically every 45 seconds to build period-by-period growth comparisons.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(2.dp))
@@ -884,7 +832,7 @@ private fun EmptyChartState(onRefresh: () -> Unit) {
                 .clickable(onClick = onRefresh)
         ) {
             Text(
-                text = "Refresh Now",
+                text = "Refresh",
                 style = MaterialTheme.typography.labelLarge,
                 color = colorScheme.onPrimary,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)

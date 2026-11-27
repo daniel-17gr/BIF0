@@ -237,7 +237,7 @@ class AnalyticsAndMedianTest {
         )
         assertEquals(4, monthBuckets.size)
         assertEquals(1, monthBuckets.count { it.isPeak })
-        assertTrue(monthBuckets.all { it.shortLabel.startsWith("Wk ") })
+        assertEquals(listOf("-3 week", "-2 week", "-1 week", "This week"), monthBuckets.map { it.shortLabel })
         assertNull(monthBuckets.first().changePercentVsPrev)
         assertNotNull(monthBuckets[1].changePercentVsPrev)
     }

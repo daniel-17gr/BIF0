@@ -13,6 +13,7 @@ import com.example.bif0.domain.model.RefreshResult
 import com.example.bif0.domain.model.Timeframe
 import com.example.bif0.domain.model.TradeSide
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,10 +38,11 @@ class BifPulseViewModel(
     private val errorMessageFlow = MutableStateFlow<String?>(null)
     private val isOfflineOrCachedFlow = MutableStateFlow(false)
 
+    // Ticks once a minute only while the UI is actively subscribed (SharingStarted.WhileSubscribed).
     private val tickerFlow: Flow<Long> = flow {
         while (true) {
             emit(System.currentTimeMillis())
-            delay(15_000L)
+            delay(60_000L)
         }
     }
 
@@ -122,15 +124,23 @@ class BifPulseViewModel(
     init {
         viewModelScope.launch {
             repository.setSeedDataEnabled(false)
-            val existing = repository.getLatestSnapshotOnce()
-            refreshInternal(showSpinner = existing == null, surfaceErrorBanner = existing == null)
+        }
+    }
 
-            // Foreground auto-refresh every 45 seconds to continuously build real rate history
-            while (isActive) {
-                delay(AUTO_REFRESH_INTERVAL_MS)
-                if (!isRefreshingFlow.value) {
-                    refreshInternal(showSpinner = false, surfaceErrorBanner = false)
-                }
+    /**
+     * Runs only while the Activity is in STARTED state (stopped automatically in background)
+     * to avoid wasting battery when the app is not visible.
+     */
+    suspend fun runWhileVisibleAutoRefresh() {
+        val existing = repository.getLatestSnapshotOnce()
+        val now = System.currentTimeMillis()
+        if (existing == null || (now - existing.timestampMillis) >= STALE_THRESHOLD_MS) {
+            refreshInternal(showSpinner = existing == null, surfaceErrorBanner = existing == null)
+        }
+        while (currentCoroutineContext().isActive) {
+            delay(VISIBLE_AUTO_REFRESH_INTERVAL_MS)
+            if (!isRefreshingFlow.value) {
+                refreshInternal(showSpinner = false, surfaceErrorBanner = false)
             }
         }
     }
@@ -195,7 +205,8 @@ class BifPulseViewModel(
     )
 
     companion object {
-        private const val AUTO_REFRESH_INTERVAL_MS = 45_000L
+        private const val STALE_THRESHOLD_MS = 60_000L
+        private const val VISIBLE_AUTO_REFRESH_INTERVAL_MS = 180_000L
 
         fun factory(application: Application): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {

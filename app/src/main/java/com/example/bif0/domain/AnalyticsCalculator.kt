@@ -126,10 +126,11 @@ object AnalyticsCalculator {
                 (0 until 4).map { idx ->
                     val start = startOfWindow + idx * weekMillis
                     val end = start + weekMillis
-                    val weekNumber = idx + 1
+                    val weeksAgo = 3 - idx
+                    val weekLabel = if (weeksAgo == 0) "This week" else "-$weeksAgo week"
                     BucketSpec(
-                        label = "Week $weekNumber",
-                        shortLabel = "Wk $weekNumber",
+                        label = weekLabel,
+                        shortLabel = weekLabel,
                         startMillis = start,
                         endMillis = end
                     )

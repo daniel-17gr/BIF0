@@ -4,8 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.bif0.ui.BifPulseScreen
 import com.example.bif0.ui.BifPulseViewModel
@@ -20,6 +24,13 @@ class MainActivity : ComponentActivity() {
                 val viewModel: BifPulseViewModel = viewModel(
                     factory = BifPulseViewModel.factory(application)
                 )
+                val lifecycleOwner = LocalLifecycleOwner.current
+                LaunchedEffect(lifecycleOwner, viewModel) {
+                    lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        viewModel.runWhileVisibleAutoRefresh()
+                    }
+                }
+
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
                 BifPulseScreen(

@@ -1,16 +1,9 @@
 package com.example.bif0.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -56,7 +48,6 @@ import com.example.bif0.ui.components.AnalyticsBentoGrid
 import com.example.bif0.ui.components.ExpressiveRateChart
 import com.example.bif0.ui.components.HeroRateCard
 import com.example.bif0.ui.components.snapshotHistorySection
-import com.example.bif0.ui.theme.BifPulseThemeExtras
 import com.example.bif0.ui.theme.ExpressiveShapes
 
 @Composable
@@ -90,7 +81,6 @@ fun BifPulseScreen(
         ) {
             item(key = "top_header") {
                 ExpressiveTopHeader(
-                    isLive = !uiState.isOfflineOrCached && uiState.latestSnapshot != null,
                     onOpenAbout = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         showAboutDialog = true
@@ -155,103 +145,35 @@ fun BifPulseScreen(
 
 @Composable
 private fun ExpressiveTopHeader(
-    isLive: Boolean,
     onOpenAbout: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extendedColors = BifPulseThemeExtras.extendedColors
-
-    val pulseTransition = rememberInfiniteTransition(label = "LiveStatusPulse")
-    val pulseScale by pulseTransition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.25f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1100),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "LiveDotScale"
-    )
-
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = "BIF Pulse",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = colorScheme.onSurface
-                )
+        Text(
+            text = "BIF Pulse",
+            style = MaterialTheme.typography.headlineLarge,
+            color = colorScheme.onSurface
+        )
 
-                val dotColor = if (isLive) extendedColors.livePulse else extendedColors.cachedWarning
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(16.dp)
-                ) {
-                    if (isLive) {
-                        Box(
-                            modifier = Modifier
-                                .size(14.dp)
-                                .graphicsLayer {
-                                    scaleX = pulseScale
-                                    scaleY = pulseScale
-                                }
-                                .clip(CircleShape)
-                                .background(dotColor.copy(alpha = 0.28f))
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(dotColor)
-                    )
-                }
-            }
-            Text(
-                text = "Binance P2P · Burundi Franc",
-                style = MaterialTheme.typography.labelMedium,
-                color = colorScheme.onSurfaceVariant
-            )
-        }
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Surface(
+            shape = CircleShape,
+            color = colorScheme.surfaceContainerHigh,
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onOpenAbout)
         ) {
-            Surface(
-                shape = ExpressiveShapes.PillShape,
-                color = colorScheme.surfaceContainerHigh
-            ) {
-                Text(
-                    text = "Auto 45s",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = "About BIF Pulse",
+                    tint = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
                 )
-            }
-
-            Surface(
-                shape = CircleShape,
-                color = colorScheme.surfaceContainerHigh,
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpenAbout)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = "About BIF Pulse",
-                        tint = colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
             }
         }
     }

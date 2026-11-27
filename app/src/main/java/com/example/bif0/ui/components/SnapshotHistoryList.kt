@@ -12,10 +12,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingFlat
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.TrendingFlat
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,8 +33,8 @@ import com.example.bif0.ui.theme.BifPulseThemeExtras
 import com.example.bif0.ui.theme.ExpressiveShapes
 
 /**
- * Emits the "Market Log" section header and grouped Pixel Now Playing-style snapshot rows
- * directly into a [LazyListScope] with 3.dp vertical spacing between rows.
+ * Emits the grouped Pixel Now Playing-style snapshot log rows into a [LazyListScope]
+ * using distinct color schemes for BUY (Indigo/Primary) and SELL (Warm Coral/Tertiary).
  */
 fun LazyListScope.snapshotHistorySection(
     snapshots: List<RateSnapshot>,
@@ -42,6 +42,7 @@ fun LazyListScope.snapshotHistorySection(
 ) {
     item(key = "history_header") {
         val colorScheme = MaterialTheme.colorScheme
+        val headerTint = if (selectedSide == TradeSide.BUY) colorScheme.primary else colorScheme.tertiary
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -56,11 +57,11 @@ fun LazyListScope.snapshotHistorySection(
                 Icon(
                     imageVector = Icons.Rounded.History,
                     contentDescription = null,
-                    tint = colorScheme.primary,
+                    tint = headerTint,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = "Market Log",
+                    text = "Logs",
                     style = MaterialTheme.typography.titleMedium,
                     color = colorScheme.onSurface
                 )
@@ -68,12 +69,21 @@ fun LazyListScope.snapshotHistorySection(
 
             Surface(
                 shape = ExpressiveShapes.PillShape,
-                color = colorScheme.surfaceContainerHigh
+                color = if (selectedSide == TradeSide.BUY) {
+                    colorScheme.primaryContainer
+                } else {
+                    colorScheme.tertiaryContainer
+                }
             ) {
                 Text(
-                    text = "${snapshots.size} recent",
+                    text = "${snapshots.size}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Bold,
+                    color = if (selectedSide == TradeSide.BUY) {
+                        colorScheme.onPrimaryContainer
+                    } else {
+                        colorScheme.onTertiaryContainer
+                    },
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
@@ -89,7 +99,7 @@ fun LazyListScope.snapshotHistorySection(
                 color = colorScheme.surfaceContainerLow
             ) {
                 Text(
-                    text = "Snapshots captured every 15 minutes or on manual refresh will appear here.",
+                    text = "No saved rates yet.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(20.dp)
@@ -132,26 +142,40 @@ private fun SnapshotHistoryRow(
     val isUp = (deltaBif ?: 0.0) > 0.5
     val isDown = (deltaBif ?: 0.0) < -0.5
 
+    val rowContainerColor = if (selectedSide == TradeSide.BUY) {
+        colorScheme.surfaceContainer
+    } else {
+        colorScheme.tertiaryContainer.copy(alpha = 0.22f)
+    }
+
     val badgeContainer = when {
         isUp -> extendedColors.positiveContainer
         isDown -> extendedColors.negativeContainer
-        else -> colorScheme.secondaryContainer
+        selectedSide == TradeSide.BUY -> colorScheme.primaryContainer
+        else -> colorScheme.tertiaryContainer
     }
     val badgeContent = when {
         isUp -> extendedColors.onPositiveContainer
         isDown -> extendedColors.onNegativeContainer
-        else -> colorScheme.onSecondaryContainer
+        selectedSide == TradeSide.BUY -> colorScheme.onPrimaryContainer
+        else -> colorScheme.onTertiaryContainer
     }
     val deltaIcon = when {
         isUp -> Icons.Rounded.ArrowUpward
         isDown -> Icons.Rounded.ArrowDownward
-        else -> Icons.Rounded.TrendingFlat
+        else -> Icons.AutoMirrored.Rounded.TrendingFlat
+    }
+
+    val activeRateColor = if (selectedSide == TradeSide.BUY) {
+        colorScheme.primary
+    } else {
+        colorScheme.tertiary
     }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
-        color = colorScheme.surfaceContainer,
+        color = rowContainerColor,
         tonalElevation = 1.dp
     ) {
         Row(
@@ -161,7 +185,6 @@ private fun SnapshotHistoryRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Expressive squircle trend indicator
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -177,52 +200,31 @@ private fun SnapshotHistoryRow(
                 )
             }
 
-            // Timestamp + Buy / Sell mini pills
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = RateFormatters.formatHistoryTimestamp(snapshot.timestampMillis),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (snapshot.isSeeded) {
-                        Surface(
-                            shape = ExpressiveShapes.PillShape,
-                            color = colorScheme.secondaryContainer
-                        ) {
-                            Text(
-                                text = "Demo",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = RateFormatters.formatHistoryTimestamp(snapshot.timestampMillis),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
 
+                // Distinct color schemes: BUY uses Primary (Indigo/Violet), SELL uses Tertiary (Coral/Peach)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SideRateMiniPill(
-                        label = "BUY",
+                    BuySideLogPill(
                         rate = RateFormatters.formatBif(snapshot.buyRate),
-                        highlighted = selectedSide == TradeSide.BUY
+                        active = selectedSide == TradeSide.BUY
                     )
-                    SideRateMiniPill(
-                        label = "SELL",
+                    SellSideLogPill(
                         rate = RateFormatters.formatBif(snapshot.sellRate),
-                        highlighted = selectedSide == TradeSide.SELL
+                        active = selectedSide == TradeSide.SELL
                     )
                 }
             }
 
-            // Active rate + delta pill
             Column(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -231,7 +233,7 @@ private fun SnapshotHistoryRow(
                     text = "${RateFormatters.formatBif(snapshot.rateFor(selectedSide))} BIF",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = colorScheme.onSurface
+                    color = activeRateColor
                 )
                 if (deltaBif != null) {
                     Surface(
@@ -245,12 +247,6 @@ private fun SnapshotHistoryRow(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
-                } else {
-                    Text(
-                        text = "${snapshot.totalAdCount} ads",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }
@@ -258,24 +254,40 @@ private fun SnapshotHistoryRow(
 }
 
 @Composable
-private fun SideRateMiniPill(
-    label: String,
+private fun BuySideLogPill(
     rate: String,
-    highlighted: Boolean
+    active: Boolean
 ) {
     val colorScheme = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = if (highlighted) {
-            colorScheme.primaryContainer.copy(alpha = 0.75f)
-        } else {
-            colorScheme.surfaceContainerHigh
-        }
+        color = if (active) colorScheme.primary else colorScheme.primaryContainer.copy(alpha = 0.65f)
     ) {
         Text(
-            text = "$label $rate",
+            text = "BUY $rate",
             style = MaterialTheme.typography.labelSmall,
-            color = if (highlighted) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            color = if (active) colorScheme.onPrimary else colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+        )
+    }
+}
+
+@Composable
+private fun SellSideLogPill(
+    rate: String,
+    active: Boolean
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = if (active) colorScheme.tertiary else colorScheme.tertiaryContainer.copy(alpha = 0.72f)
+    ) {
+        Text(
+            text = "SELL $rate",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            color = if (active) colorScheme.onTertiary else colorScheme.onTertiaryContainer,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
     }

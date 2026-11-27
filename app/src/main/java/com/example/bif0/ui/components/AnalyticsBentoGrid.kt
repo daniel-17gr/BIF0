@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ShowChart
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.TrendingDown
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -56,7 +56,7 @@ fun AnalyticsBentoGrid(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "${timeframe.label} Analytics",
+                text = timeframe.label,
                 style = MaterialTheme.typography.titleMedium,
                 color = colorScheme.onSurface
             )
@@ -66,7 +66,7 @@ fun AnalyticsBentoGrid(
                     color = colorScheme.secondaryContainer
                 ) {
                     Text(
-                        text = "${analytics.snapshotCount} snapshots",
+                        text = "${analytics.snapshotCount}",
                         style = MaterialTheme.typography.labelSmall,
                         color = colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -75,7 +75,7 @@ fun AnalyticsBentoGrid(
             }
         }
 
-        // Row 1: Period High (Scalloped) & Period Low (Clover)
+        // Row 1: High (Scalloped) & Low (Clover)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -84,13 +84,13 @@ fun AnalyticsBentoGrid(
         ) {
             val highDelta = analytics?.let { it.currentRate - it.periodHigh }
             BentoMetricTile(
-                title = "Period High",
+                title = "High",
                 primaryValue = analytics?.let { RateFormatters.formatBif(it.periodHigh) } ?: "—",
                 unitLabel = if (analytics != null) "BIF" else "",
                 subtitle = highDelta?.let {
-                    if (kotlin.math.abs(it) < 0.5) "At period peak" else "${RateFormatters.formatSignedBif(it)} from high"
-                } ?: "Waiting for snapshots",
-                icon = Icons.Rounded.TrendingUp,
+                    if (kotlin.math.abs(it) < 0.5) "Peak" else RateFormatters.formatSignedBif(it)
+                } ?: "—",
+                icon = Icons.AutoMirrored.Rounded.TrendingUp,
                 badgeShape = ExpressiveShapes.ScallopedBadgeShape,
                 badgeContainerColor = extendedColors.positiveContainer,
                 badgeContentColor = extendedColors.onPositiveContainer,
@@ -102,13 +102,13 @@ fun AnalyticsBentoGrid(
 
             val lowDelta = analytics?.let { it.currentRate - it.periodLow }
             BentoMetricTile(
-                title = "Period Low",
+                title = "Low",
                 primaryValue = analytics?.let { RateFormatters.formatBif(it.periodLow) } ?: "—",
                 unitLabel = if (analytics != null) "BIF" else "",
                 subtitle = lowDelta?.let {
-                    if (kotlin.math.abs(it) < 0.5) "At period floor" else "${RateFormatters.formatSignedBif(it)} vs low"
-                } ?: "Waiting for snapshots",
-                icon = Icons.Rounded.TrendingDown,
+                    if (kotlin.math.abs(it) < 0.5) "Floor" else RateFormatters.formatSignedBif(it)
+                } ?: "—",
+                icon = Icons.AutoMirrored.Rounded.TrendingDown,
                 badgeShape = ExpressiveShapes.CloverBadgeShape,
                 badgeContainerColor = colorScheme.tertiaryContainer,
                 badgeContentColor = colorScheme.onTertiaryContainer,
@@ -119,7 +119,7 @@ fun AnalyticsBentoGrid(
             )
         }
 
-        // Row 2: Average Rate (Soft Arch) & Buy/Sell Spread (Pill)
+        // Row 2: Average (Soft Arch) & Spread (Pill)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -128,13 +128,11 @@ fun AnalyticsBentoGrid(
         ) {
             val avgDiff = analytics?.let { it.currentRate - it.averageRate }
             BentoMetricTile(
-                title = "Average Rate",
+                title = "Average",
                 primaryValue = analytics?.let { RateFormatters.formatBif(it.averageRate) } ?: "—",
                 unitLabel = if (analytics != null) "BIF" else "",
-                subtitle = avgDiff?.let {
-                    "${RateFormatters.formatSignedBif(it)} vs avg"
-                } ?: "Mean across ${timeframe.label}",
-                icon = Icons.Rounded.ShowChart,
+                subtitle = avgDiff?.let { RateFormatters.formatSignedBif(it) } ?: "—",
+                icon = Icons.AutoMirrored.Rounded.ShowChart,
                 badgeShape = ExpressiveShapes.SoftArchBadgeShape,
                 badgeContainerColor = colorScheme.primaryContainer,
                 badgeContentColor = colorScheme.onPrimaryContainer,
@@ -145,10 +143,10 @@ fun AnalyticsBentoGrid(
             )
 
             val spreadSubtitle = analytics?.let {
-                "${RateFormatters.formatPercent(it.spreadPercent, signed = false)} spread · ${RateFormatters.formatPercent(it.changePercent)} ${timeframe.label}"
-            } ?: "Buy vs Sell gap"
+                "${RateFormatters.formatPercent(it.spreadPercent, signed = false)} · ${RateFormatters.formatPercent(it.changePercent)}"
+            } ?: "—"
             BentoMetricTile(
-                title = "Buy / Sell Spread",
+                title = "Spread",
                 primaryValue = analytics?.let { RateFormatters.formatBif(it.spreadBif) } ?: "—",
                 unitLabel = if (analytics != null) "BIF" else "",
                 subtitle = spreadSubtitle,

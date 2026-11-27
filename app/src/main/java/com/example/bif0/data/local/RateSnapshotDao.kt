@@ -36,6 +36,15 @@ interface RateSnapshotDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(entities: List<RateSnapshotEntity>)
 
+    @Query("UPDATE rate_snapshots SET timestampMillis = :timestampMillis, buyAdCount = :buyAdCount, sellAdCount = :sellAdCount WHERE id = :id")
+    suspend fun touchLatestSnapshot(id: Long, timestampMillis: Long, buyAdCount: Int, sellAdCount: Int)
+
+    @Query("DELETE FROM rate_snapshots WHERE timestampMillis < :cutoffMillis")
+    suspend fun deleteOlderThan(cutoffMillis: Long)
+
+    @Query("DELETE FROM rate_snapshots WHERE id NOT IN (SELECT id FROM rate_snapshots ORDER BY timestampMillis DESC, id DESC LIMIT :maxRows)")
+    suspend fun trimToMaxRows(maxRows: Int)
+
     @Query("DELETE FROM rate_snapshots WHERE isSeeded = 1")
     suspend fun deleteSeeded()
 }

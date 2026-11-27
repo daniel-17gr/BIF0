@@ -27,12 +27,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingFlat
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.TrendingFlat
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -197,9 +197,9 @@ fun HeroRateCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (selectedSide == TradeSide.BUY) {
-                                "USDT / BIF · BUY MEDIAN"
+                                "BUY · USDT/BIF"
                             } else {
-                                "USDT / BIF · SELL MEDIAN"
+                                "SELL · USDT/BIF"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = colorScheme.onSurfaceVariant
@@ -260,7 +260,7 @@ fun HeroRateCard(
                         val deltaIcon = when {
                             isPositive -> Icons.Rounded.ArrowUpward
                             isNegative -> Icons.Rounded.ArrowDownward
-                            else -> Icons.Rounded.TrendingFlat
+                            else -> Icons.AutoMirrored.Rounded.TrendingFlat
                         }
 
                         Column(
@@ -348,7 +348,7 @@ private fun StatusPillBadge(
     val label = if (isOfflineOrCached) {
         "Cached · $lastUpdatedRelativeText"
     } else {
-        "Live · $lastUpdatedRelativeText"
+        lastUpdatedRelativeText
     }
 
     Surface(

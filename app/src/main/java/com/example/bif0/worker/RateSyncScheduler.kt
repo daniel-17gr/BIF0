@@ -19,12 +19,18 @@ class RateSyncScheduler(
 ) {
 
     /**
-     * Enqueues a unique 15-minute periodic sync constrained to an active network connection.
+     * Enqueues a battery-friendly 30-minute periodic sync (10m flex) constrained to
+     * an active network connection and non-low battery.
      */
     fun schedulePeriodicSync() {
-        val constraints = connectedConstraints()
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true)
+            .build()
         val request = PeriodicWorkRequestBuilder<RateSyncWorker>(
             REPEAT_INTERVAL_MINUTES,
+            TimeUnit.MINUTES,
+            FLEX_INTERVAL_MINUTES,
             TimeUnit.MINUTES,
         )
             .setConstraints(constraints)
@@ -37,7 +43,7 @@ class RateSyncScheduler(
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             PERIODIC_WORK_NAME,
-            ExistingPeriodicWorkPolicy.KEEP,
+            ExistingPeriodicWorkPolicy.UPDATE,
             request,
         )
     }
@@ -65,7 +71,8 @@ class RateSyncScheduler(
     private companion object {
         const val PERIODIC_WORK_NAME = "bif_pulse_periodic_rate_sync"
         const val IMMEDIATE_WORK_NAME = "bif_pulse_immediate_rate_sync"
-        const val REPEAT_INTERVAL_MINUTES = 15L
+        const val REPEAT_INTERVAL_MINUTES = 30L
+        const val FLEX_INTERVAL_MINUTES = 10L
         const val BACKOFF_SECONDS = 30L
     }
 }

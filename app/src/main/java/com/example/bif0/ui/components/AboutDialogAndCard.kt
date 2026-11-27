@@ -71,13 +71,13 @@ fun AboutFooterCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = "Created by Auris Daniel",
+                    text = "Auris Daniel",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = colorScheme.onSurface
                 )
                 Text(
-                    text = "BIF Pulse v1.0.1 · Binance P2P USDT/BIF",
+                    text = "BIF Pulse v1.0.2",
                     style = MaterialTheme.typography.labelSmall,
                     color = colorScheme.onSurfaceVariant
                 )
@@ -159,7 +159,7 @@ fun AboutBifPulseDialog(
                 }
 
                 Text(
-                    text = "BIF Pulse tracks live Binance P2P USDT/BIF Buy & Sell rates, stores historical snapshots locally, compares 4-hour blocks (1D), 7 days (1W), and 4 weeks (1M) to spot peak periods, and powers dual Buy & Sell home screen widgets.",
+                    text = "USDT/BIF Buy & Sell rate tracker, period-growth comparisons, and dual home screen widgets.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurfaceVariant
                 )

@@ -27,6 +27,7 @@ import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import kotlin.math.abs
 
 /**
  * Default [RateRepository] backed by Binance P2P network calls and local Room persistence.
@@ -88,21 +89,47 @@ class RateRepositoryImpl(
                 sellRate = sellRate,
             )
 
-            val entity = RateSnapshotEntity(
-                timestampMillis = nowProvider(),
-                buyRate = buyRate,
-                sellRate = sellRate,
-                spreadBif = spreadBif,
-                spreadPercent = spreadPercent,
-                buyAdCount = buyPrices.size,
-                sellAdCount = sellPrices.size,
-                isSeeded = false,
-            )
+            val now = nowProvider()
+            val latest = dao.getLatestSnapshotOnce()
+            val isUnchangedRecent = latest != null &&
+                !latest.isSeeded &&
+                (now - latest.timestampMillis) < DEDUP_WINDOW_MILLIS &&
+                abs(latest.buyRate - buyRate) < RATE_CHANGE_EPSILON &&
+                abs(latest.sellRate - sellRate) < RATE_CHANGE_EPSILON
 
-            val insertedId = dao.insert(entity)
-            val savedSnapshot = entity.copy(id = insertedId).toDomain()
+            val savedSnapshot = if (isUnchangedRecent && latest != null) {
+                dao.touchLatestSnapshot(
+                    id = latest.id,
+                    timestampMillis = now,
+                    buyAdCount = buyPrices.size,
+                    sellAdCount = sellPrices.size,
+                )
+                latest.copy(
+                    timestampMillis = now,
+                    buyAdCount = buyPrices.size,
+                    sellAdCount = sellPrices.size,
+                ).toDomain()
+            } else {
+                val entity = RateSnapshotEntity(
+                    timestampMillis = now,
+                    buyRate = buyRate,
+                    sellRate = sellRate,
+                    spreadBif = spreadBif,
+                    spreadPercent = spreadPercent,
+                    buyAdCount = buyPrices.size,
+                    sellAdCount = sellPrices.size,
+                    isSeeded = false,
+                )
+                val insertedId = database.withTransaction {
+                    val id = dao.insert(entity)
+                    dao.deleteOlderThan(now - RETENTION_WINDOW_MILLIS)
+                    dao.trimToMaxRows(MAX_STORED_ROWS)
+                    id
+                }
+                notifyWidgetsSafely()
+                entity.copy(id = insertedId).toDomain()
+            }
 
-            notifyWidgetsSafely()
             RefreshResult.Success(savedSnapshot)
         } catch (ce: CancellationException) {
             throw ce
@@ -168,6 +195,10 @@ class RateRepositoryImpl(
         private const val TRADE_TYPE_BUY = "BUY"
         private const val TRADE_TYPE_SELL = "SELL"
         private const val SUCCESS_CODE = "000000"
+        private const val DEDUP_WINDOW_MILLIS = 10L * 60_000L
+        private const val RATE_CHANGE_EPSILON = 0.5
+        private const val RETENTION_WINDOW_MILLIS = 45L * 86_400_000L
+        private const val MAX_STORED_ROWS = 1500
 
         /**
          * Builds the default [RateRepository] wired to Binance P2P Retrofit and Room.
