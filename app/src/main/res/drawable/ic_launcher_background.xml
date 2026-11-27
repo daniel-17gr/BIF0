@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Deep Indigo to Violet Material 3 Expressive Gradient -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="100"
+                android:endY="102"
+                android:startX="8"
+                android:startY="6"
+                android:type="linear">
+                <item
+                    android:color="#191158"
+                    android:offset="0.0" />
+                <item
+                    android:color="#4236C8"
+                    android:offset="0.52" />
+                <item
+                    android:color="#6B5EE8"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Warm Peach/Coral Radial Ambient Glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="84"
+                android:centerY="24"
+                android:gradientRadius="58"
+                android:type="radial">
+                <item
+                    android:color="#80FFB4AA"
+                    android:offset="0.0" />
+                <item
+                    android:color="#28FF7F70"
+                    android:offset="0.55" />
+                <item
+                    android:color="#00FF7F70"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle 8-Lobe Scalloped Tonal Backdrop -->
+    <path
+        android:fillColor="#14FFFFFF"
+        android:pathData="M54,14 C60,14 63,18.2 68.5,17 C74,15.8 79.5,18.5 80.8,24 C82,29.5 87.2,30.8 88.5,36.2 C89.8,41.6 94,44.2 94,50.2 C94,56.2 89.8,58.8 88.5,64.2 C87.2,69.6 82,70.9 80.8,76.4 C79.5,81.9 74,84.6 68.5,83.4 C63,82.2 60,86.4 54,86.4 C48,86.4 45,82.2 39.5,83.4 C34,84.6 28.5,81.9 27.2,76.4 C26,70.9 20.8,69.6 19.5,64.2 C18.2,58.8 14,56.2 14,50.2 C14,44.2 18.2,41.6 19.5,36.2 C20.8,30.8 26,29.5 27.2,24 C28.5,18.5 34,15.8 39.5,17 C45,18.2 48,14 54,14 Z" />
+</vector>

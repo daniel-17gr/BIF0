@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Deep Indigo / Violet Material 3 Expressive Background -->
+    <linearGradient id="bgGrad" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191158" />
+      <stop offset="52%" stop-color="#4236C8" />
+      <stop offset="100%" stop-color="#6B5EE8" />
+    </linearGradient>
+
+    <!-- Warm Peach / Coral Radial Ambient Glow -->
+    <radialGradient id="coralGlow" cx="388" cy="128" r="245" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB4AA" stop-opacity="0.52" />
+      <stop offset="55%" stop-color="#FF7F70" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#FF7F70" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Soft Lavender / Indigo Card Surface -->
+    <linearGradient id="cardGrad" x1="256" y1="128" x2="256" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBF8FF" />
+      <stop offset="100%" stop-color="#E4E0FF" />
+    </linearGradient>
+
+    <!-- Tonal Gradient Fill Under Pulse Curve -->
+    <linearGradient id="curveFillGrad" x1="164" y1="196" x2="340" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4236C8" stop-opacity="0.24" />
+      <stop offset="55%" stop-color="#8B7AF0" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#FF8A7A" stop-opacity="0.03" />
+    </linearGradient>
+
+    <!-- Pulse Stroke Gradient -->
+    <linearGradient id="pulseStrokeGrad" x1="160" y1="292" x2="338" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4236C8" />
+      <stop offset="68%" stop-color="#3428B8" />
+      <stop offset="100%" stop-color="#B74238" />
+    </linearGradient>
+
+    <!-- Live Pulse Dot Radial Glow -->
+    <radialGradient id="dotHalo" cx="332" cy="202" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7F70" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#FF7F70" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Soft Card Drop Shadow -->
+    <filter id="cardShadow" x="96" y="108" width="320" height="320" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0D063D" flood-opacity="0.34" />
+    </filter>
+  </defs>
+
+  <!-- Outer Squircle Container -->
+  <rect x="16" y="16" width="480" height="480" rx="124" fill="url(#bgGrad)" />
+  <rect x="16" y="16" width="480" height="480" rx="124" fill="url(#coralGlow)" />
+
+  <!-- Subtle 8-Lobe Expressive Scallop Halo (Now Playing Inspired) -->
+  <path
+    d="M256 66
+       C284 66 297 86 322 80
+       C348 74 374 87 380 113
+       C386 138 410 144 416 170
+       C422 196 442 208 442 236
+       C442 264 422 276 416 302
+       C410 328 386 334 380 359
+       C374 385 348 398 322 392
+       C297 386 284 406 256 406
+       C228 406 215 386 190 392
+       C164 398 138 385 132 359
+       C126 334 102 328 96 302
+       C90 276 70 264 70 236
+       C70 208 90 196 96 170
+       C102 144 126 138 132 113
+       C138 87 164 74 190 80
+       C215 86 228 66 256 66 Z"
+    transform="translate(0 20)"
+    fill="#FFFFFF"
+    fill-opacity="0.075" />
+
+  <!-- Subtle Inner Border Highlight -->
+  <rect x="20" y="20" width="472" height="472" rx="120" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" />
+
+  <!-- Organic 4-Lobed Clover / Cookie Badge Card -->
+  <g filter="url(#cardShadow)">
+    <path
+      d="M256 140
+         C314 133 359 152 371 203
+         C379 233 379 279 371 309
+         C359 360 314 379 256 372
+         C198 379 153 360 141 309
+         C133 279 133 233 141 203
+         C153 152 198 133 256 140 Z"
+      fill="url(#cardGrad)" />
+  </g>
+
+  <!-- Subtle Tonal Inner Pill Accents -->
+  <rect x="168" y="176" width="66" height="16" rx="8" fill="#4236C8" fill-opacity="0.13" />
+  <circle cx="330" cy="184" r="7" fill="#B74238" fill-opacity="0.18" />
+
+  <!-- Soft Baseline Guide -->
+  <line x1="164" y1="316" x2="348" y2="316" stroke="#4236C8" stroke-opacity="0.12" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Cubic Bézier Area Fill -->
+  <path
+    d="M164 292
+       C191 292 200 242 225 242
+       C245 242 254 268 273 258
+       C295 246 306 202 332 202
+       L332 316
+       L164 316 Z"
+    fill="url(#curveFillGrad)" />
+
+  <!-- Bold Expressive Cubic Bézier Pulse Curve -->
+  <path
+    d="M164 292
+       C191 292 200 242 225 242
+       C245 242 254 268 273 258
+       C295 246 306 202 332 202"
+    stroke="url(#pulseStrokeGrad)"
+    stroke-width="20"
+    stroke-linecap="round"
+    stroke-linejoin="round" />
+
+  <!-- Live Coral/Peach Pulse Dot -->
+  <circle cx="332" cy="202" r="34" fill="url(#dotHalo)" />
+  <circle cx="332" cy="202" r="22" fill="#FF8A7A" fill-opacity="0.32" />
+  <circle cx="332" cy="202" r="15" fill="#FBF8FF" />
+  <circle cx="332" cy="202" r="10.5" fill="#E85447" />
+  <circle cx="328.5" cy="198.5" r="3.2" fill="#FFFFFF" fill-opacity="0.85" />
+</svg>

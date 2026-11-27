@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">BIF Pulse</string>
+    <string name="widget_label">BIF Pulse · Buy &amp; Sell</string>
+    <string name="widget_description">Live Binance P2P USDT/BIF Buy &amp; Sell rates and 24h sparkline</string>
+    <string name="widget_weekly_label">BIF Pulse · 7-Day Buy &amp; Sell</string>
+    <string name="widget_weekly_description">7-day USDT/BIF period comparison with Buy &amp; Sell rates</string>
+</resources>
