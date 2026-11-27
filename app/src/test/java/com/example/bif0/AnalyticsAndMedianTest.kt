@@ -2,10 +2,12 @@ package com.example.bif0
 
 import com.example.bif0.domain.AnalyticsCalculator
 import com.example.bif0.domain.SampleDataGenerator
+import com.example.bif0.domain.VersionComparator
 import com.example.bif0.domain.model.RateSnapshot
 import com.example.bif0.domain.model.Timeframe
 import com.example.bif0.domain.model.TradeSide
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -240,6 +242,16 @@ class AnalyticsAndMedianTest {
         assertEquals(listOf("-3 week", "-2 week", "-1 week", "This week"), monthBuckets.map { it.shortLabel })
         assertNull(monthBuckets.first().changePercentVsPrev)
         assertNotNull(monthBuckets[1].changePercentVsPrev)
+    }
+
+    @Test
+    fun versionComparator_handlesSemanticVersionsAndPrefixes() {
+        assertTrue(VersionComparator.isNewer("v1.0.3", "1.0.2"))
+        assertTrue(VersionComparator.isNewer("1.1.0", "1.0.9"))
+        assertTrue(VersionComparator.isNewer("v2.0", "1.9.9"))
+        assertFalse(VersionComparator.isNewer("v1.0.2", "1.0.2"))
+        assertFalse(VersionComparator.isNewer("1.0.1", "1.0.2"))
+        assertFalse(VersionComparator.isNewer("1.0.2-beta", "1.0.2"))
     }
 
     private fun snapshot(ts: Long, buy: Double, sell: Double): RateSnapshot {

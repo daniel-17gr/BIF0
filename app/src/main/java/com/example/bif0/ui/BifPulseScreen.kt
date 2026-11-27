@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.bif0.data.update.AppUpdateUiState
 import com.example.bif0.domain.model.Timeframe
 import com.example.bif0.domain.model.TradeSide
 import com.example.bif0.ui.components.AboutBifPulseDialog
@@ -47,6 +48,7 @@ import com.example.bif0.ui.components.AboutFooterCard
 import com.example.bif0.ui.components.AnalyticsBentoGrid
 import com.example.bif0.ui.components.ExpressiveRateChart
 import com.example.bif0.ui.components.HeroRateCard
+import com.example.bif0.ui.components.UpdateBannerCard
 import com.example.bif0.ui.components.snapshotHistorySection
 import com.example.bif0.ui.theme.ExpressiveShapes
 
@@ -57,6 +59,10 @@ fun BifPulseScreen(
     onSelectTimeframe: (Timeframe) -> Unit,
     onRefresh: () -> Unit,
     onDismissError: () -> Unit,
+    onCheckForUpdate: () -> Unit,
+    onDownloadUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
+    onDismissUpdate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -64,7 +70,14 @@ fun BifPulseScreen(
     var showAboutDialog by remember { mutableStateOf(false) }
 
     if (showAboutDialog) {
-        AboutBifPulseDialog(onDismiss = { showAboutDialog = false })
+        AboutBifPulseDialog(
+            installedVersion = uiState.installedVersion,
+            updateState = uiState.updateState,
+            onCheckForUpdate = onCheckForUpdate,
+            onDownloadUpdate = onDownloadUpdate,
+            onInstallUpdate = onInstallUpdate,
+            onDismiss = { showAboutDialog = false }
+        )
     }
 
     Scaffold(
@@ -86,6 +99,20 @@ fun BifPulseScreen(
                         showAboutDialog = true
                     }
                 )
+            }
+
+            if (uiState.updateState is AppUpdateUiState.Available ||
+                uiState.updateState is AppUpdateUiState.Downloading ||
+                uiState.updateState is AppUpdateUiState.ReadyToInstall
+            ) {
+                item(key = "update_banner") {
+                    UpdateBannerCard(
+                        updateState = uiState.updateState,
+                        onDownload = onDownloadUpdate,
+                        onInstall = onInstallUpdate,
+                        onDismiss = onDismissUpdate
+                    )
+                }
             }
 
             if (uiState.errorMessage != null) {
@@ -137,7 +164,10 @@ fun BifPulseScreen(
             )
 
             item(key = "about_footer") {
-                AboutFooterCard(onOpenAbout = { showAboutDialog = true })
+                AboutFooterCard(
+                    installedVersion = uiState.installedVersion,
+                    onOpenAbout = { showAboutDialog = true }
+                )
             }
         }
     }

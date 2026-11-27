@@ -1,10 +1,13 @@
 package com.example.bif0.ui
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.bif0.BifPulseApp
+import com.example.bif0.data.update.AppUpdateManager
+import com.example.bif0.data.update.AppUpdateUiState
 import com.example.bif0.domain.AnalyticsCalculator
 import com.example.bif0.domain.RateRepository
 import com.example.bif0.domain.model.RateAnalytics
@@ -12,6 +15,7 @@ import com.example.bif0.domain.model.RateSnapshot
 import com.example.bif0.domain.model.RefreshResult
 import com.example.bif0.domain.model.Timeframe
 import com.example.bif0.domain.model.TradeSide
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -25,10 +29,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BifPulseViewModel(
-    private val repository: RateRepository
+    private val repository: RateRepository,
+    private val updateManager: AppUpdateManager
 ) : ViewModel() {
 
     private val selectedSideFlow = MutableStateFlow(TradeSide.BUY)
@@ -37,6 +43,8 @@ class BifPulseViewModel(
     private val isRefreshingFlow = MutableStateFlow(false)
     private val errorMessageFlow = MutableStateFlow<String?>(null)
     private val isOfflineOrCachedFlow = MutableStateFlow(false)
+    private val updateStateFlow = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
+    private val installedVersion = updateManager.getInstalledVersionName()
 
     // Ticks once a minute only while the UI is actively subscribed (SharingStarted.WhileSubscribed).
     private val tickerFlow: Flow<Long> = flow {
@@ -86,8 +94,9 @@ class BifPulseViewModel(
     val uiState: StateFlow<BifPulseUiState> = combine(
         repoBundleFlow,
         controlBundleFlow,
+        updateStateFlow,
         tickerFlow
-    ) { repo, controls, nowMillis ->
+    ) { repo, controls, updateState, nowMillis ->
         val sortedTimeframe = repo.timeframeSnapshots.sortedBy { it.timestampMillis }
         val analytics: RateAnalytics? = AnalyticsCalculator.computeAnalytics(
             snapshots = sortedTimeframe,
@@ -113,17 +122,23 @@ class BifPulseViewModel(
             lastUpdatedRelativeText = formatRelativeTime(
                 timestampMillis = repo.latestSnapshot?.timestampMillis,
                 nowMillis = nowMillis
-            )
+            ),
+            installedVersion = installedVersion,
+            updateState = updateState
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = BifPulseUiState()
+        initialValue = BifPulseUiState(installedVersion = installedVersion)
     )
 
     init {
         viewModelScope.launch {
             repository.setSeedDataEnabled(false)
+            val autoUpdateResult = updateManager.checkForUpdate(force = false)
+            if (autoUpdateResult is AppUpdateUiState.Available) {
+                updateStateFlow.value = autoUpdateResult
+            }
         }
     }
 
@@ -163,6 +178,68 @@ class BifPulseViewModel(
 
     fun dismissError() {
         errorMessageFlow.value = null
+    }
+
+    fun checkForUpdate(force: Boolean = true) {
+        if (updateStateFlow.value is AppUpdateUiState.Checking ||
+            updateStateFlow.value is AppUpdateUiState.Downloading
+        ) {
+            return
+        }
+        viewModelScope.launch {
+            if (force) {
+                updateStateFlow.value = AppUpdateUiState.Checking
+            }
+            updateStateFlow.value = updateManager.checkForUpdate(force = force)
+        }
+    }
+
+    fun downloadAndInstallUpdate(context: Context) {
+        val info = when (val current = updateStateFlow.value) {
+            is AppUpdateUiState.Available -> current.info
+            is AppUpdateUiState.ReadyToInstall -> {
+                installDownloadedUpdate(context)
+                return
+            }
+            else -> return
+        }
+        viewModelScope.launch {
+            updateStateFlow.value = AppUpdateUiState.Downloading(info, progressPercent = 0)
+            try {
+                val apkFile = updateManager.downloadApk(info) { progress ->
+                    updateStateFlow.value = AppUpdateUiState.Downloading(info, progressPercent = progress)
+                }
+                val launched = updateManager.launchApkInstaller(context, apkFile)
+                updateStateFlow.value = AppUpdateUiState.ReadyToInstall(
+                    info = info,
+                    apkFilePath = apkFile.absolutePath,
+                    needsInstallPermission = !launched
+                )
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                updateStateFlow.value = AppUpdateUiState.Error(
+                    t.localizedMessage ?: "Failed to download update"
+                )
+            }
+        }
+    }
+
+    fun installDownloadedUpdate(context: Context) {
+        val ready = updateStateFlow.value as? AppUpdateUiState.ReadyToInstall ?: return
+        val apkFile = File(ready.apkFilePath)
+        if (!apkFile.exists()) {
+            updateStateFlow.value = AppUpdateUiState.Available(ready.info)
+            return
+        }
+        val launched = updateManager.launchApkInstaller(context, apkFile)
+        updateStateFlow.value = ready.copy(needsInstallPermission = !launched)
+    }
+
+    fun dismissUpdateBanner() {
+        if (updateStateFlow.value !is AppUpdateUiState.Downloading) {
+            updateStateFlow.value = AppUpdateUiState.Idle
+        }
     }
 
     private suspend fun refreshInternal(showSpinner: Boolean, surfaceErrorBanner: Boolean) {
@@ -215,8 +292,8 @@ class BifPulseViewModel(
                     require(modelClass.isAssignableFrom(BifPulseViewModel::class.java)) {
                         "Unknown ViewModel class: ${modelClass.name}"
                     }
-                    val repository = BifPulseApp.from(application).container.repository
-                    return BifPulseViewModel(repository) as T
+                    val container = BifPulseApp.from(application).container
+                    return BifPulseViewModel(container.repository, container.updateManager) as T
                 }
             }
     }

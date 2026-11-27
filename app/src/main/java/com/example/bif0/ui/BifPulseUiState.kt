@@ -1,6 +1,7 @@
 package com.example.bif0.ui
 
 import androidx.compose.runtime.Immutable
+import com.example.bif0.data.update.AppUpdateUiState
 import com.example.bif0.domain.model.PeriodBucket
 import com.example.bif0.domain.model.RateAnalytics
 import com.example.bif0.domain.model.RateSnapshot
@@ -19,7 +20,9 @@ data class BifPulseUiState(
     val isRefreshing: Boolean = false,
     val errorMessage: String? = null,
     val isOfflineOrCached: Boolean = false,
-    val lastUpdatedRelativeText: String = "Waiting for data"
+    val lastUpdatedRelativeText: String = "Waiting for data",
+    val installedVersion: String = "1.0.3",
+    val updateState: AppUpdateUiState = AppUpdateUiState.Idle
 ) {
     val activeRate: Double?
         get() = latestSnapshot?.rateFor(selectedSide)

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,10 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.bif0.data.update.AppUpdateUiState
 import com.example.bif0.ui.theme.ExpressiveShapes
 
 @Composable
 fun AboutFooterCard(
+    installedVersion: String,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -77,7 +80,7 @@ fun AboutFooterCard(
                     color = colorScheme.onSurface
                 )
                 Text(
-                    text = "BIF Pulse v1.0.2",
+                    text = "BIF Pulse v$installedVersion",
                     style = MaterialTheme.typography.labelSmall,
                     color = colorScheme.onSurfaceVariant
                 )
@@ -101,6 +104,11 @@ fun AboutFooterCard(
 
 @Composable
 fun AboutBifPulseDialog(
+    installedVersion: String,
+    updateState: AppUpdateUiState,
+    onCheckForUpdate: () -> Unit,
+    onDownloadUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -126,7 +134,7 @@ fun AboutBifPulseDialog(
         },
         title = {
             Text(
-                text = "About BIF Pulse",
+                text = "BIF Pulse v$installedVersion",
                 style = MaterialTheme.typography.headlineSmall,
                 color = colorScheme.onSurface
             )
@@ -163,6 +171,66 @@ fun AboutBifPulseDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurfaceVariant
                 )
+
+                // In-app Update Status & Action Row
+                val statusLabel = when (updateState) {
+                    is AppUpdateUiState.Idle -> "Check for updates"
+                    is AppUpdateUiState.Checking -> "Checking…"
+                    is AppUpdateUiState.UpToDate -> "Up to date (v${updateState.currentVersion})"
+                    is AppUpdateUiState.Available -> "Update v${updateState.info.latestVersion} ready · Tap to download"
+                    is AppUpdateUiState.Downloading -> "Downloading… ${updateState.progressPercent}%"
+                    is AppUpdateUiState.ReadyToInstall -> "v${updateState.info.latestVersion} ready · Tap to install"
+                    is AppUpdateUiState.Error -> "${updateState.message} · Tap to retry"
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = when (updateState) {
+                        is AppUpdateUiState.Available,
+                        is AppUpdateUiState.ReadyToInstall -> colorScheme.tertiaryContainer
+                        else -> colorScheme.surfaceContainerHighest
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(
+                            enabled = updateState !is AppUpdateUiState.Checking &&
+                                updateState !is AppUpdateUiState.Downloading
+                        ) {
+                            when (updateState) {
+                                is AppUpdateUiState.Available -> onDownloadUpdate()
+                                is AppUpdateUiState.ReadyToInstall -> onInstallUpdate()
+                                else -> onCheckForUpdate()
+                            }
+                        }
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SystemUpdate,
+                            contentDescription = null,
+                            tint = when (updateState) {
+                                is AppUpdateUiState.Available,
+                                is AppUpdateUiState.ReadyToInstall -> colorScheme.onTertiaryContainer
+                                else -> colorScheme.primary
+                            },
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = statusLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = when (updateState) {
+                                is AppUpdateUiState.Available,
+                                is AppUpdateUiState.ReadyToInstall -> colorScheme.onTertiaryContainer
+                                else -> colorScheme.onSurface
+                            }
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(2.dp))
 

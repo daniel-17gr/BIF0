@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,6 +22,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BifPulseTheme {
+                val context = LocalContext.current
                 val viewModel: BifPulseViewModel = viewModel(
                     factory = BifPulseViewModel.factory(application)
                 )
@@ -38,7 +40,11 @@ class MainActivity : ComponentActivity() {
                     onSelectTradeSide = viewModel::selectTradeSide,
                     onSelectTimeframe = viewModel::selectTimeframe,
                     onRefresh = viewModel::refresh,
-                    onDismissError = viewModel::dismissError
+                    onDismissError = viewModel::dismissError,
+                    onCheckForUpdate = { viewModel.checkForUpdate(force = true) },
+                    onDownloadUpdate = { viewModel.downloadAndInstallUpdate(context) },
+                    onInstallUpdate = { viewModel.installDownloadedUpdate(context) },
+                    onDismissUpdate = viewModel::dismissUpdateBanner
                 )
             }
         }

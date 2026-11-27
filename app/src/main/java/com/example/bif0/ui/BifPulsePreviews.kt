@@ -58,7 +58,11 @@ fun BifPulseScreenLightPreview() {
             onSelectTradeSide = {},
             onSelectTimeframe = {},
             onRefresh = {},
-            onDismissError = {}
+            onDismissError = {},
+            onCheckForUpdate = {},
+            onDownloadUpdate = {},
+            onInstallUpdate = {},
+            onDismissUpdate = {}
         )
     }
 }
@@ -81,7 +85,11 @@ fun BifPulseScreenDarkPreview() {
             onSelectTradeSide = {},
             onSelectTimeframe = {},
             onRefresh = {},
-            onDismissError = {}
+            onDismissError = {},
+            onCheckForUpdate = {},
+            onDownloadUpdate = {},
+            onInstallUpdate = {},
+            onDismissUpdate = {}
         )
     }
 }
