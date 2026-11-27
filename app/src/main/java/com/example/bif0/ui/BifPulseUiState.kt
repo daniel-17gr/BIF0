@@ -16,7 +16,6 @@ data class BifPulseUiState(
     val selectedSide: TradeSide = TradeSide.BUY,
     val selectedTimeframe: Timeframe = Timeframe.DAY_1,
     val analytics: RateAnalytics? = null,
-    val isSeedModeActive: Boolean = false,
     val isRefreshing: Boolean = false,
     val errorMessage: String? = null,
     val isOfflineOrCached: Boolean = false,

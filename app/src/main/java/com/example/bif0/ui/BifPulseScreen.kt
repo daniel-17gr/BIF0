@@ -1,7 +1,6 @@
 package com.example.bif0.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -26,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.WifiOff
@@ -67,7 +65,6 @@ fun BifPulseScreen(
     onSelectTradeSide: (TradeSide) -> Unit,
     onSelectTimeframe: (Timeframe) -> Unit,
     onRefresh: () -> Unit,
-    onToggleSeedData: () -> Unit,
     onDismissError: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -93,12 +90,7 @@ fun BifPulseScreen(
         ) {
             item(key = "top_header") {
                 ExpressiveTopHeader(
-                    isLive = !uiState.isOfflineOrCached && !uiState.isSeedModeActive && uiState.latestSnapshot != null,
-                    isSeedModeActive = uiState.isSeedModeActive,
-                    onToggleSeedData = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onToggleSeedData()
-                    },
+                    isLive = !uiState.isOfflineOrCached && uiState.latestSnapshot != null,
                     onOpenAbout = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         showAboutDialog = true
@@ -125,7 +117,6 @@ fun BifPulseScreen(
                     selectedSide = uiState.selectedSide,
                     isRefreshing = uiState.isRefreshing,
                     isOfflineOrCached = uiState.isOfflineOrCached,
-                    isSeedModeActive = uiState.isSeedModeActive,
                     lastUpdatedRelativeText = uiState.lastUpdatedRelativeText,
                     onSelectSide = onSelectTradeSide,
                     onRefresh = onRefresh
@@ -139,12 +130,6 @@ fun BifPulseScreen(
                     selectedSide = uiState.selectedSide,
                     selectedTimeframe = uiState.selectedTimeframe,
                     onSelectTimeframe = onSelectTimeframe,
-                    onEnableDemoData = {
-                        if (!uiState.isSeedModeActive) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onToggleSeedData()
-                        }
-                    },
                     onRefresh = onRefresh
                 )
             }
@@ -171,8 +156,6 @@ fun BifPulseScreen(
 @Composable
 private fun ExpressiveTopHeader(
     isLive: Boolean,
-    isSeedModeActive: Boolean,
-    onToggleSeedData: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -187,15 +170,6 @@ private fun ExpressiveTopHeader(
             repeatMode = RepeatMode.Reverse
         ),
         label = "LiveDotScale"
-    )
-
-    val demoBg by animateColorAsState(
-        targetValue = if (isSeedModeActive) colorScheme.primary else colorScheme.surfaceContainerHigh,
-        label = "DemoToggleBg"
-    )
-    val demoFg by animateColorAsState(
-        targetValue = if (isSeedModeActive) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
-        label = "DemoToggleFg"
     )
 
     Row(
@@ -214,11 +188,7 @@ private fun ExpressiveTopHeader(
                     color = colorScheme.onSurface
                 )
 
-                val dotColor = when {
-                    isLive -> extendedColors.livePulse
-                    isSeedModeActive -> colorScheme.secondary
-                    else -> extendedColors.cachedWarning
-                }
+                val dotColor = if (isLive) extendedColors.livePulse else extendedColors.cachedWarning
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(16.dp)
@@ -255,6 +225,18 @@ private fun ExpressiveTopHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
+                shape = ExpressiveShapes.PillShape,
+                color = colorScheme.surfaceContainerHigh
+            ) {
+                Text(
+                    text = "Auto 45s",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                )
+            }
+
+            Surface(
                 shape = CircleShape,
                 color = colorScheme.surfaceContainerHigh,
                 modifier = Modifier
@@ -268,32 +250,6 @@ private fun ExpressiveTopHeader(
                         contentDescription = "About BIF Pulse",
                         tint = colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-
-            Surface(
-                shape = ExpressiveShapes.PillShape,
-                color = demoBg,
-                modifier = Modifier
-                    .clip(ExpressiveShapes.PillShape)
-                    .clickable(onClick = onToggleSeedData)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = demoFg,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = if (isSeedModeActive) "Demo On" else "Demo Data",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = demoFg
                     )
                 }
             }

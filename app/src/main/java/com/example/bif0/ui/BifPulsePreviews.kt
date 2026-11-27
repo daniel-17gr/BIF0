@@ -37,7 +37,6 @@ private fun previewUiState(
         selectedSide = side,
         selectedTimeframe = timeframe,
         analytics = analytics,
-        isSeedModeActive = true,
         isRefreshing = false,
         errorMessage = null,
         isOfflineOrCached = isOfflineOrCached,
@@ -59,7 +58,6 @@ fun BifPulseScreenLightPreview() {
             onSelectTradeSide = {},
             onSelectTimeframe = {},
             onRefresh = {},
-            onToggleSeedData = {},
             onDismissError = {}
         )
     }
@@ -83,7 +81,6 @@ fun BifPulseScreenDarkPreview() {
             onSelectTradeSide = {},
             onSelectTimeframe = {},
             onRefresh = {},
-            onToggleSeedData = {},
             onDismissError = {}
         )
     }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -39,7 +40,7 @@ class BifPulseViewModel(
     private val tickerFlow: Flow<Long> = flow {
         while (true) {
             emit(System.currentTimeMillis())
-            delay(30_000L)
+            delay(15_000L)
         }
     }
 
@@ -55,14 +56,12 @@ class BifPulseViewModel(
     private val repoBundleFlow = combine(
         repository.observeLatestSnapshot(),
         timeframeSnapshotsFlow,
-        repository.observeRecentSnapshots(25),
-        repository.observeSeedModeActive()
-    ) { latest, timeframeSnapshots, recentSnapshots, seedActive ->
+        repository.observeRecentSnapshots(25)
+    ) { latest, timeframeSnapshots, recentSnapshots ->
         RepoDataBundle(
             latestSnapshot = latest,
             timeframeSnapshots = timeframeSnapshots,
-            recentSnapshots = recentSnapshots,
-            isSeedModeActive = seedActive
+            recentSnapshots = recentSnapshots
         )
     }
 
@@ -106,7 +105,6 @@ class BifPulseViewModel(
             selectedSide = controls.selectedSide,
             selectedTimeframe = controls.selectedTimeframe,
             analytics = analytics,
-            isSeedModeActive = repo.isSeedModeActive,
             isRefreshing = controls.isRefreshing,
             errorMessage = controls.errorMessage,
             isOfflineOrCached = controls.isOfflineOrCached,
@@ -123,8 +121,17 @@ class BifPulseViewModel(
 
     init {
         viewModelScope.launch {
+            repository.setSeedDataEnabled(false)
             val existing = repository.getLatestSnapshotOnce()
             refreshInternal(showSpinner = existing == null, surfaceErrorBanner = existing == null)
+
+            // Foreground auto-refresh every 45 seconds to continuously build real rate history
+            while (isActive) {
+                delay(AUTO_REFRESH_INTERVAL_MS)
+                if (!isRefreshingFlow.value) {
+                    refreshInternal(showSpinner = false, surfaceErrorBanner = false)
+                }
+            }
         }
     }
 
@@ -141,18 +148,6 @@ class BifPulseViewModel(
         if (isRefreshingFlow.value) return
         viewModelScope.launch {
             refreshInternal(showSpinner = true, surfaceErrorBanner = true)
-        }
-    }
-
-    fun toggleSeedData() {
-        viewModelScope.launch {
-            val nextEnabled = !uiState.value.isSeedModeActive
-            repository.setSeedDataEnabled(nextEnabled)
-            queryAnchorMillisFlow.value = System.currentTimeMillis()
-            if (nextEnabled) {
-                errorMessageFlow.value = null
-                isOfflineOrCachedFlow.value = false
-            }
         }
     }
 
@@ -188,8 +183,7 @@ class BifPulseViewModel(
     private data class RepoDataBundle(
         val latestSnapshot: RateSnapshot?,
         val timeframeSnapshots: List<RateSnapshot>,
-        val recentSnapshots: List<RateSnapshot>,
-        val isSeedModeActive: Boolean
+        val recentSnapshots: List<RateSnapshot>
     )
 
     private data class ControlBundle(
@@ -201,6 +195,8 @@ class BifPulseViewModel(
     )
 
     companion object {
+        private const val AUTO_REFRESH_INTERVAL_MS = 45_000L
+
         fun factory(application: Application): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")

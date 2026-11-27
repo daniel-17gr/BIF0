@@ -66,7 +66,6 @@ fun HeroRateCard(
     selectedSide: TradeSide,
     isRefreshing: Boolean,
     isOfflineOrCached: Boolean,
-    isSeedModeActive: Boolean,
     lastUpdatedRelativeText: String,
     onSelectSide: (TradeSide) -> Unit,
     onRefresh: () -> Unit,
@@ -119,7 +118,6 @@ fun HeroRateCard(
                     ) {
                         StatusPillBadge(
                             isOfflineOrCached = isOfflineOrCached,
-                            isSeedModeActive = isSeedModeActive,
                             lastUpdatedRelativeText = lastUpdatedRelativeText
                         )
 
@@ -333,26 +331,24 @@ fun HeroRateCard(
 @Composable
 private fun StatusPillBadge(
     isOfflineOrCached: Boolean,
-    isSeedModeActive: Boolean,
     lastUpdatedRelativeText: String
 ) {
     val extendedColors = BifPulseThemeExtras.extendedColors
-    val colorScheme = MaterialTheme.colorScheme
 
-    val containerColor = when {
-        isOfflineOrCached -> extendedColors.cachedWarningContainer
-        isSeedModeActive -> colorScheme.secondaryContainer
-        else -> extendedColors.positiveContainer
+    val containerColor = if (isOfflineOrCached) {
+        extendedColors.cachedWarningContainer
+    } else {
+        extendedColors.positiveContainer
     }
-    val contentColor = when {
-        isOfflineOrCached -> extendedColors.onCachedWarningContainer
-        isSeedModeActive -> colorScheme.onSecondaryContainer
-        else -> extendedColors.onPositiveContainer
+    val contentColor = if (isOfflineOrCached) {
+        extendedColors.onCachedWarningContainer
+    } else {
+        extendedColors.onPositiveContainer
     }
-    val label = when {
-        isOfflineOrCached -> "Cached · $lastUpdatedRelativeText"
-        isSeedModeActive -> "Demo · $lastUpdatedRelativeText"
-        else -> "Live · $lastUpdatedRelativeText"
+    val label = if (isOfflineOrCached) {
+        "Cached · $lastUpdatedRelativeText"
+    } else {
+        "Live · $lastUpdatedRelativeText"
     }
 
     Surface(

@@ -77,7 +77,7 @@ fun AboutFooterCard(
                     color = colorScheme.onSurface
                 )
                 Text(
-                    text = "BIF Pulse v1.0 · Binance P2P USDT/BIF",
+                    text = "BIF Pulse v1.0.1 · Binance P2P USDT/BIF",
                     style = MaterialTheme.typography.labelSmall,
                     color = colorScheme.onSurfaceVariant
                 )

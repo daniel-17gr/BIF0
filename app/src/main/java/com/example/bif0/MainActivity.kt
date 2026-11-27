@@ -27,7 +27,6 @@ class MainActivity : ComponentActivity() {
                     onSelectTradeSide = viewModel::selectTradeSide,
                     onSelectTimeframe = viewModel::selectTimeframe,
                     onRefresh = viewModel::refresh,
-                    onToggleSeedData = viewModel::toggleSeedData,
                     onDismissError = viewModel::dismissError
                 )
             }
