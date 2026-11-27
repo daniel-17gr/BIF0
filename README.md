@@ -4,7 +4,19 @@
   <p><strong>Material 3 Expressive Android App &amp; Home Screen Widgets for Live Binance P2P USDT/BIF Rates</strong></p>
 
   <p>
-    <a href="https://github.com/daniel-17gr/BIF0/releases/latest"><strong>Download Latest APK</strong></a>
+    <a href="https://github.com/daniel-17gr/BIF0/releases/download/v1.0.0/BIF-Pulse-v1.0.0.apk">
+      <img src="https://img.shields.io/badge/Download-BIF--Pulse--v1.0.0.apk-4236C8?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download APK" />
+    </a>
+    <a href="https://github.com/daniel-17gr/BIF0/releases/latest">
+      <img src="https://img.shields.io/github/v/release/daniel-17gr/BIF0?style=for-the-badge&amp;color=0E7A4B" alt="Latest Release" />
+    </a>
+    <a href="https://github.com/daniel-17gr/BIF0/releases">
+      <img src="https://img.shields.io/github/downloads/daniel-17gr/BIF0/total?style=for-the-badge&amp;color=B74238" alt="Total Downloads" />
+    </a>
+  </p>
+
+  <p>
+    <a href="https://github.com/daniel-17gr/BIF0/releases/latest"><strong>Releases Page</strong></a>
     &nbsp;·&nbsp;
     <a href="https://github.com/daniel-17gr/BIF0/releases/download/v1.0.0/BIF-Pulse-v1.0.0.apk"><strong>Direct Download (v1.0.0)</strong></a>
   </p>
